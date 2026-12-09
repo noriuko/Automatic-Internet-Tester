@@ -1313,6 +1313,8 @@ class AutomaticInternetTesterV3:
         if key == "GATEWAY":
             return False
         removed = False
+        name = ""
+        host = ""
         with self.lock:
             if key in self.targets:
                 name = self.targets[key]["name"]
@@ -1320,8 +1322,8 @@ class AutomaticInternetTesterV3:
                 self.targets[key]["active"] = False
                 del self.targets[key]
                 removed = True
-                self._log_event(f"Removed target: {name} ({host})")
         if removed:
+            self._log_event(f"Removed target: {name} ({host})")
             self._save_current_config()
         return removed
 
