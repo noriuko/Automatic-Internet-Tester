@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+
+# Compiled binaries & PyInstaller artifacts
+*.exe
+build/
+dist/
+*.spec
+
+# Runtime data & local configuration
+.ait_ui_profile/
+logs/
+AITconfig.json
+*.log
+*.csv
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

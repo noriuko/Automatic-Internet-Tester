@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Automatic Internet Tester v3.0</title>
+<style>
+  :root {
+    --bg: #090e1a;
+    --bg-elev: #111827;
+    --bg-card: #161f32;
+    --bg-input: #0b1220;
+    --border: #233048;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-strong: #0284c7;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --indigo: #6366f1;
+    --radius: 12px;
+    --font-sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-mono: "Cascadia Code", "Consolas", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+  .shell {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 16px 20px 28px;
+  }
+  /* Header Bar */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 14px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .ver-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    color: var(--accent);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+  }
+  .status-banner {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 13px;
+    border: 1px solid transparent;
+  }
+  .status-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .banner-healthy { background: rgba(34, 197, 94, 0.12); color: var(--green); border-color: rgba(34, 197, 94, 0.35); }
+  .banner-warning { background: rgba(245, 158, 11, 0.12); color: var(--amber); border-color: rgba(245, 158, 11, 0.35); }
+  .banner-critical { background: rgba(239, 68, 68, 0.14); color: var(--red); border-color: rgba(239, 68, 68, 0.4); }
+  .banner-paused { background: rgba(148, 163, 184, 0.12); color: var(--muted); border-color: rgba(148, 163, 184, 0.3); }
+
+  .meta-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* Navigation & Action Bar */
+  .nav-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .tabs {
+    display: inline-flex;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 4px;
+    gap: 4px;
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 8px 16px;
+    border-radius: 7px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 13px;
+    transition: 0.15s ease;
+  }
+  .tab-btn.active {
+    background: var(--accent-strong);
+    color: #fff;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  button, .btn {
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text);
+    padding: 8px 13px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  button:hover { background: #1e293b; border-color: #3b4f73; }
+  button:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-primary { background: var(--accent-strong); border-color: #0369a1; color: #fff; }
+  .btn-primary:hover { background: #0369a1; }
+  .btn-green { background: #16a34a; border-color: #15803d; color: #fff; }
+  .btn-green:hover { background: #15803d; }
+  .btn-indigo { background: #4f46e5; border-color: #4338ca; color: #fff; }
+  .btn-indigo:hover { background: #4338ca; }
+  .btn-danger { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
+  .btn-danger:hover { background: rgba(239, 68, 68, 0.28); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  /* Panels & Forms */
+  .panel {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .panel-title {
+    margin: 0 0 10px 0;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .controls-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 14px;
+  }
+  @media (max-width: 900px) {
+    .controls-grid { grid-template-columns: 1fr; }
+  }
+  .form-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  input[type="text"], input[type="number"], select {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 13px;
+    outline: none;
+  }
+  input[type="text"]:focus, input[type="number"]:focus, select:focus {
+    border-color: var(--accent);
+  }
+  .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .grow { flex: 1; min-width: 130px; }
+
+  /* Target Cards Grid */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .target-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .card-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 14px;
+    min-width: 0;
+  }
+  .card-host {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-weight: 400;
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .role-pill, .stat-pill {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .role-gateway { background: rgba(56, 189, 248, 0.16); color: var(--accent); }
+  .role-wan { background: rgba(99, 102, 241, 0.18); color: #a5b4fc; }
+  .role-lan { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
+  .st-ONLINE { background: rgba(34, 197, 94, 0.16); color: var(--green); }
+  .st-WARN, .st-DNS, .st-MTU { background: rgba(245, 158, 11, 0.18); color: var(--amber); }
+  .st-DROP { background: rgba(239, 68, 68, 0.2); color: var(--red); }
+  .st-UNSET { background: rgba(148, 163, 184, 0.15); color: var(--muted); }
+
+  .metrics-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .metric-box {
+    background: var(--bg-input);
+    border: 1px solid #1c283d;
+    border-radius: 7px;
+    padding: 5px 7px;
+  }
+  .metric-lbl { display: block; font-size: 10px; color: var(--muted); }
+  .metric-val { font-weight: 700; }
+
+  .spark-wrap {
+    position: relative;
+    height: 44px;
+    background: #0a101e;
+    border: 1px solid #1e293b;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .spark-wrap canvas { width: 100%; height: 100%; display: block; }
+
+  /* Log Panel */
+  .log-box {
+    background: #070b14;
+    border: 1px solid #1c263b;
+    border-radius: 8px;
+    height: 220px;
+    overflow-y: auto;
+    padding: 8px 10px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .log-line { white-space: pre-wrap; word-break: break-word; }
+  .log-outage { color: #fca5a5; }
+  .log-recovered { color: #86efac; }
+  .log-spike { color: #fcd34d; }
+  .log-info { color: #cbd5e1; }
+
+  /* Deep Analysis Tab */
+  .hidden { display: none !important; }
+  .deep-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 14px;
+  }
+  @media (max-width: 980px) {
+    .deep-grid { grid-template-columns: 1fr; }
+  }
+  .progress-bar-bg {
+    height: 8px;
+    background: var(--bg-input);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    margin: 10px 0 14px;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent-strong), var(--accent));
+    transition: width 0.25s ease;
+  }
+  .stage-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .stage-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 12px;
+  }
+  .stage-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+  }
+  .stage-sub {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .st-ok { color: var(--green); }
+  .st-warn { color: var(--amber); }
+  .st-fail { color: var(--red); }
+  .st-running { color: var(--accent); }
+  .st-pending { color: var(--muted); }
+
+  .verdict-card {
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+  }
+  .verdict-healthy { border-color: rgba(34, 197, 94, 0.45); background: rgba(34, 197, 94, 0.08); }
+  .verdict-warning { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.08); }
+  .verdict-critical { border-color: rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.1); }
+  .verdict-card h3 { margin: 0 0 8px 0; font-size: 16px; }
+  .verdict-card ul { margin: 6px 0 10px 18px; padding: 0; }
+  .verdict-card li { margin-bottom: 4px; }
+
+  .preset-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 8px 0;
+  }
+  .chip {
+    padding: 4px 9px;
+    font-size: 12px;
+    font-family: var(--font-mono);
+    border-radius: 6px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .chip.active, .chip:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+  .toggle-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .results-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    margin-top: 10px;
+  }
+  .results-table th, .results-table td {
+    text-align: left;
+    padding: 6px 8px;
+    border-bottom: 1px solid #1e293b;
+  }
+  .results-table th { color: var(--muted); font-weight: 600; }
+
+  /* Modal & Toast */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+  }
+  .modal {
+    width: 460px;
+    max-width: 94vw;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+  }
+  .modal h2 { margin: 0 0 12px 0; font-size: 16px; }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 140px;
+    gap: 10px;
+    align-items: center;
+  }
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    background: #1e293b;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 14px;
+    border-radius: 9px;
+    font-size: 13px;
+    z-index: 60;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="brand">
+      <h1>Automatic Internet Tester</h1>
+      <span class="ver-pill" id="versionPill">v3.0</span>
+      <span class="status-banner banner-paused" id="statusBanner">
+        <span class="status-dot"></span>
+        <span id="statusText">Connecting...</span>
+      </span>
+    </div>
+    <div class="meta-row">
+      <span>Runtime: <strong id="runtimeLbl">0:00:00</strong></span>
+      <span>Outages: <strong id="outagesLbl">0</strong></span>
+      <span id="icmpModeLbl">ICMP: ---</span>
+      <span id="payloadModeLbl">Payload: 32B</span>
+    </div>
+  </div>
+
+  <!-- Navigation & Global Actions -->
+  <div class="nav-actions">
+    <div class="tabs">
+      <button class="tab-btn active" id="tabBtnMonitor" onclick="switchTab('monitor')">Live Monitor</button>
+      <button class="tab-btn" id="tabBtnDeep" onclick="switchTab('deep')">Deep Analysis</button>
+    </div>
+    <div class="actions">
+      <button class="btn-primary" id="btnToggle" onclick="controlAction('toggle')">Pause All</button>
+      <button class="btn-indigo" onclick="controlAction('reset_stats')">Reset Stats</button>
+      <button onclick="downloadExport('txt')">Export TXT</button>
+      <button onclick="downloadExport('csv')">Export CSV</button>
+      <button onclick="openSettings()">Settings</button>
+      <button class="btn-danger" onclick="quitApp()">Quit</button>
+    </div>
+  </div>
+
+  <!-- TAB 1: LIVE MONITOR -->
+  <div id="tabMonitor">
+    <div class="controls-grid">
+      <div class="panel">
+        <div class="panel-title"><span>Primary Gateway</span></div>
+        <div class="form-row">
+          <input type="text" id="gwInput" class="grow mono" placeholder="e.g. 192.168.1.1 or 100.64.65.1"
+                 onkeydown="if(event.key==='Enter') setGateway()">
+          <button id="btnAutoGw" onclick="autoGateway()">Auto</button>
+          <button class="btn-primary" onclick="setGateway()">Set Gateway</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>Add Ping Target</span></div>
+        <div class="form-row">
+          <input type="text" id="newName" class="grow" placeholder="Label (e.g. Riot EUW)"
+                 onkeydown="if(event.key==='Enter') addTarget()">
+          <input type="text" id="newHost" class="grow mono" placeholder="Host/IP (e.g. 8.8.8.8)"
+                 onkeydown="if(event.key==='Enter') addTarget()">
+          <select id="newRole">
+            <option value="auto">Auto</option>
+            <option value="wan">WAN</option>
+            <option value="lan">LAN</option>
+          </select>
+          <button class="btn-green" onclick="addTarget()">+ Add Target</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="cards-grid" id="cardsGrid"></div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <span>Outage, Scope & High-Spike Log</span>
+        <span style="display:flex;gap:10px;align-items:center;">
+          <label class="toggle-label" style="font-size:12px;text-transform:none;color:var(--muted);">
+            <input type="checkbox" id="autoScrollChk" checked> Auto-scroll
+          </label>
+          <button class="btn-sm" onclick="controlAction('clear_log')">Clear Log</button>
+        </span>
+      </div>
+      <div class="log-box" id="logBox"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: DEEP ANALYSIS -->
+  <div id="tabDeep" class="hidden">
+    <div class="deep-grid">
+      <!-- Automated 6-Stage Diagnostic Wizard -->
+      <div class="panel">
+        <div class="panel-title">
+          <span>Automated Network Diagnostic Wizard</span>
+          <span style="display:flex;gap:6px;">
+            <button class="btn-sm hidden" id="btnExportDiagTxt" onclick="exportDiagnostic('txt')">Export TXT</button>
+            <button class="btn-sm hidden" id="btnExportDiagJson" onclick="exportDiagnostic('json')">Export JSON</button>
+          </span>
+        </div>
+        <p style="margin:0 0 10px 0;color:var(--muted);font-size:13px;">
+          Runs a 6-stage check (Gateway/LAN, WAN IPs, DNS speed, MTU/DF sweep, 32B vs 1400B payload sensitivity, and TCP ports) to pinpoint what is likely wrong.
+        </p>
+        <div class="form-row" style="margin-bottom:8px;">
+          <input type="text" id="diagCustomHost" class="grow mono" placeholder="Optional target host/IP (default: 1.1.1.1)">
+          <input type="text" id="diagCustomPorts" class="mono" style="width:170px;" placeholder="Extra ports (e.g. 22,8080)">
+          <button class="btn-primary" id="btnRunDiag" onclick="startDiagnostic()">Run Full Diagnostic</button>
+        </div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" id="diagProgressFill"></div></div>
+        <div id="diagStageStatus" class="mono" style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+          Ready to diagnose.
+        </div>
+
+        <div id="verdictContainer" class="hidden"></div>
+        <div class="stage-list" id="stageList"></div>
+      </div>
+
+      <!-- Custom Probe Sandbox -->
+      <div class="panel">
+        <div class="panel-title"><span>Custom Packet Size, DF &amp; Port Sandbox</span></div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="form-row">
+            <input type="text" id="probeHost" class="grow mono" value="1.1.1.1" placeholder="Host or IP (e.g. 1.1.1.1)">
+            <button class="btn-green" id="btnRunProbe" onclick="startCustomProbe()">Run Custom Probe</button>
+          </div>
+
+          <div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">Payload Size Presets (bytes):</div>
+            <div class="preset-chips" id="sizePresets">
+              <span class="chip active" onclick="pickSize(32, this)">32B</span>
+              <span class="chip" onclick="pickSize(64, this)">64B</span>
+              <span class="chip" onclick="pickSize(512, this)">512B</span>
+              <span class="chip" onclick="pickSize(1024, this)">1024B</span>
+              <span class="chip" onclick="pickSize(1400, this)">1400B</span>
+              <span class="chip" onclick="pickSize(1472, this)">1472B (1500 MTU)</span>
+              <span class="chip" onclick="pickSize(2000, this)">2000B</span>
+              <span class="chip" onclick="pickSize(4096, this)">4096B</span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label style="font-size:12px;color:var(--muted);">Size (B):
+              <input type="number" id="probeSize" class="mono" value="32" min="1" max="65500" style="width:82px;">
+            </label>
+            <label style="font-size:12px;color:var(--muted);">Count:
+              <input type="number" id="probeCount" class="mono" value="5" min="1" max="20" style="width:64px;">
+            </label>
+            <label style="font-size:12px;color:var(--muted);">Timeout (ms):
+              <input type="number" id="probeTimeout" class="mono" value="1000" min="200" max="5000" style="width:80px;">
+            </label>
+          </div>
+
+          <div class="form-row" style="justify-content:space-between;">
+            <label class="toggle-label">
+              <input type="checkbox" id="probeDf"> Don't Fragment (DF flag)
+            </label>
+            <input type="text" id="probePorts" class="mono" style="width:190px;" placeholder="TCP ports (e.g. 53,80,443)">
+          </div>
+
+          <div id="probeSummaryBox" class="hidden" style="background:var(--bg-input);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-family:var(--font-mono);font-size:12px;"></div>
+
+          <div style="max-height:360px;overflow-y:auto;">
+            <table class="results-table hidden" id="probeIcmpTable">
+              <thead>
+                <tr><th>#</th><th>Status</th><th>RTT</th><th>Size</th><th>Detail</th></tr>
+              </thead>
+              <tbody id="probeIcmpBody"></tbody>
+            </table>
+
+            <table class="results-table hidden" id="probePortTable">
+              <thead>
+                <tr><th>Port</th><th>Status</th><th>Handshake</th><th>Detail</th></tr>
+              </thead>
+              <tbody id="probePortBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-backdrop hidden" id="settingsModal">
+  <div class="modal">
+    <h2>Monitor &amp; Probe Settings</h2>
+    <div class="form-grid">
+      <label>Ping Interval (seconds)</label>
+      <input type="number" step="0.1" min="0.2" id="setInterval" class="mono">
+
+      <label>Ping Timeout (ms)</label>
+      <input type="number" min="100" id="setTimeout" class="mono">
+
+      <label>Drops Before Outage Alert</label>
+      <input type="number" min="1" id="setThreshold" class="mono">
+
+      <label>Spike Multiplier (x Avg)</label>
+      <input type="number" step="0.1" min="1.1" id="setSpikeMult" class="mono">
+
+      <label>Spike Min Delta (ms)</label>
+      <input type="number" step="1" min="1" id="setSpikeDelta" class="mono">
+
+      <label>Default Payload Size (bytes)</label>
+      <input type="number" min="1" max="65500" id="setPayloadSize" class="mono">
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin:14px 0;">
+      <label class="toggle-label"><input type="checkbox" id="setDf"> Enable Don't Fragment (DF) on live monitor</label>
+      <label class="toggle-label"><input type="checkbox" id="setAutoLog"> Auto-save daily logs (./logs/)</label>
+      <label class="toggle-label"><input type="checkbox" id="setSound"> Sound alerts on outage &amp; recovery</label>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button onclick="closeSettings()">Cancel</button>
+      <button class="btn-green" onclick="saveSettings()">Save Settings</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<script>
+let latestState = null;
+let gwInitialized = false;
+let activeTab = 'monitor';
+let lastLogId = 0;
+let isPolling = false;
+let pollTimer = null;
+const cardMap = new Map();
+const MAX_LOG_DOM = 400;
+
+let currentDiagJobId = null;
+let diagPollTimer = null;
+let currentProbeJobId = null;
+let probePollTimer = null;
+
+function showToast(msg, isError = false) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.borderColor = isError ? '#ef4444' : '#38bdf8';
+  el.classList.remove('hidden');
+  clearTimeout(el._timer);
+  el._timer = setTimeout(() => el.classList.add('hidden'), 3200);
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  const isMon = tab === 'monitor';
+  document.getElementById('tabMonitor').classList.toggle('hidden', !isMon);
+  document.getElementById('tabDeep').classList.toggle('hidden', isMon);
+  document.getElementById('tabBtnMonitor').classList.toggle('active', isMon);
+  document.getElementById('tabBtnDeep').classList.toggle('active', !isMon);
+  if (isMon && latestState) {
+    renderCards(latestState.targets);
+  }
+}
+
+async function apiJson(url, options = {}) {
+  const res = await fetch(url, {
+    headers: { 'Content-Type': 'application/json' },
+    ...options
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.error || `HTTP ${res.status}`);
+  }
+  return data;
+}
+
+async function pollState() {
+  if (isPolling) return;
+  isPolling = true;
+  try {
+    const st = await apiJson(`/api/state?since_log=${lastLogId}`);
+    latestState = st;
+    renderState(st);
+  } catch (err) {
+    document.getElementById('statusBanner').className = 'status-banner banner-critical';
+    document.getElementById('statusText').textContent = 'Disconnected from AIT backend';
+  } finally {
+    isPolling = false;
+  }
+}
+
+function schedulePoll() {
+  clearTimeout(pollTimer);
+  const delay = document.hidden ? 5000 : 1000;
+  pollTimer = setTimeout(async () => {
+    await pollState();
+    schedulePoll();
+  }, delay);
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    pollState().then(schedulePoll);
+  } else {
+    schedulePoll();
+  }
+});
+
+function renderState(st) {
+  document.getElementById('versionPill').textContent = st.app_version;
+  document.getElementById('runtimeLbl').textContent = st.runtime;
+  document.getElementById('outagesLbl').textContent = st.outage_count;
+  document.getElementById('icmpModeLbl').textContent = `ICMP: ${st.native_icmp ? 'Native' : 'Subprocess'}`;
+  const dfNote = st.settings.dont_fragment ? ' DF' : '';
+  document.getElementById('payloadModeLbl').textContent = `Payload: ${st.settings.payload_size}B${dfNote}`;
+
+  const banner = document.getElementById('statusBanner');
+  banner.className = `status-banner banner-${st.banner.level}`;
+  document.getElementById('statusText').textContent = `[${st.now}] ${st.banner.text}`;
+
+  document.getElementById('btnToggle').textContent = st.running ? 'Pause All' : 'Resume All';
+
+  if (!gwInitialized) {
+    document.getElementById('gwInput').value = st.gateway || '';
+    gwInitialized = true;
+  }
+
+  if (activeTab === 'monitor' && !document.hidden) {
+    renderCards(st.targets);
+  }
+  renderLogs(st.logs, st.last_log_id);
+}
+
+function createCardElement(t) {
+  const card = document.createElement('div');
+  card.className = 'target-card';
+  card.innerHTML = `
+    <div class="card-head">
+      <div class="card-title">
+        <span class="role-pill"></span>
+        <span class="card-name"></span>
+        <span class="card-host"></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span class="stat-pill"></span>
+        ${t.is_gw ? '' : `<button class="btn-sm btn-danger" onclick="removeTarget('${encodeURIComponent(t.key)}')">✕</button>`}
+      </div>
+    </div>
+    <div class="metrics-row">
+      <div class="metric-box"><span class="metric-lbl">Ping</span><span class="metric-val m-ping"></span></div>
+      <div class="metric-box"><span class="metric-lbl">Avg / Jit</span><span class="metric-val m-avgjit"></span></div>
+      <div class="metric-box"><span class="metric-lbl">Min / Max</span><span class="metric-val m-minmax"></span></div>
+      <div class="metric-box"><span class="metric-lbl">Up / 1m Loss</span><span class="metric-val m-uploss"></span></div>
+    </div>
+    <div class="spark-wrap"><canvas></canvas></div>
+  `;
+  return {
+    root: card,
+    roleEl: card.querySelector('.role-pill'),
+    nameEl: card.querySelector('.card-name'),
+    hostEl: card.querySelector('.card-host'),
+    statEl: card.querySelector('.stat-pill'),
+    pingEl: card.querySelector('.m-ping'),
+    avgJitEl: card.querySelector('.m-avgjit'),
+    minMaxEl: card.querySelector('.m-minmax'),
+    upLossEl: card.querySelector('.m-uploss'),
+    canvas: card.querySelector('canvas'),
+    ctx: card.querySelector('canvas').getContext('2d'),
+    lastW: 0,
+    lastH: 0,
+    lastDpr: 0
+  };
+}
+
+function renderCards(targets) {
+  const grid = document.getElementById('cardsGrid');
+  const activeKeys = new Set(targets.map(t => t.key));
+
+  for (const [key, entry] of cardMap.entries()) {
+    if (!activeKeys.has(key)) {
+      entry.root.remove();
+      cardMap.delete(key);
+    }
+  }
+
+  for (const t of targets) {
+    let entry = cardMap.get(t.key);
+    if (!entry) {
+      entry = createCardElement(t);
+      cardMap.set(t.key, entry);
+      grid.appendChild(entry.root);
+    }
+
+    const hostText = t.host || 'Not Set';
+    const avgTxt = t.avg_ms !== null ? `${t.avg_ms}ms` : '---';
+    const jitTxt = t.jitter_ms !== null ? `${t.jitter_ms}ms` : '---';
+    const mmTxt = (t.min_ms !== null && t.max_ms !== null) ? `${Math.round(t.min_ms)}/${Math.round(t.max_ms)}` : '-/-';
+
+    entry.roleEl.className = `role-pill role-${t.role}`;
+    entry.roleEl.textContent = t.role;
+    entry.nameEl.textContent = t.name;
+    entry.hostEl.textContent = `(${hostText})`;
+    entry.statEl.className = `stat-pill st-${t.status}`;
+    entry.statEl.textContent = t.status;
+    entry.pingEl.textContent = t.ms_display;
+    entry.avgJitEl.textContent = `${avgTxt} / ${jitTxt}`;
+    entry.minMaxEl.textContent = mmTxt;
+    entry.upLossEl.textContent = `${t.uptime_pct.toFixed(1)}% / ${t.recent_loss_pct}%`;
+
+    drawSparkline(entry, t.history, t.rolling_avg_ms);
+  }
+}
+
+function drawSparkline(entry, history, rollingAvg) {
+  const canvas = entry.canvas;
+  const rect = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const w = Math.max(220, Math.floor(rect.width || 320));
+  const h = Math.max(36, Math.floor(rect.height || 44));
+
+  if (entry.lastW !== w || entry.lastH !== h || entry.lastDpr !== dpr) {
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    entry.lastW = w;
+    entry.lastH = h;
+    entry.lastDpr = dpr;
+  }
+
+  const ctx = entry.ctx;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  if (!history || !history.length) return;
+  const pad = 4;
+  const uw = w - pad * 2;
+  const uh = h - pad * 2;
+  const maxSamples = 60;
+  const valid = history.filter(v => v !== null);
+  const maxVal = valid.length ? Math.max(...valid) : 10;
+  const scaleMax = Math.max(maxVal * 1.15, 25);
+
+  if (rollingAvg !== null && rollingAvg !== undefined) {
+    const ay = pad + uh - (Math.min(rollingAvg, scaleMax) / scaleMax) * uh;
+    ctx.save();
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = '#334155';
+    ctx.beginPath();
+    ctx.moveTo(pad, ay);
+    ctx.lineTo(w - pad, ay);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  const step = uw / (maxSamples - 1);
+  const offsetX = pad + (maxSamples - history.length) * step;
+  let prev = null;
+  for (let i = 0; i < history.length; i++) {
+    const v = history[i];
+    const x = offsetX + i * step;
+    if (v === null) {
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x, pad);
+      ctx.lineTo(x, h - pad);
+      ctx.stroke();
+      prev = null;
+    } else {
+      const y = pad + uh - (Math.min(v, scaleMax) / scaleMax) * uh;
+      const isSpike = rollingAvg !== null && v > Math.max(rollingAvg * 2.0, rollingAvg + 15.0);
+      ctx.strokeStyle = isSpike ? '#f59e0b' : '#22c55e';
+      ctx.lineWidth = 1.8;
+      if (prev) {
+        ctx.beginPath();
+        ctx.moveTo(prev[0], prev[1]);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = ctx.strokeStyle;
+        ctx.beginPath();
+        ctx.arc(x, y, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      prev = [x, y];
+    }
+  }
+}
+
+function renderLogs(logs, serverLastId) {
+  const box = document.getElementById('logBox');
+  if (!logs || !logs.length) {
+    if (typeof serverLastId === 'number') lastLogId = Math.max(lastLogId, serverLastId);
+    return;
+  }
+
+  // Fallback for backends without incremental log IDs: replace only if changed.
+  if (typeof serverLastId !== 'number') {
+    const sig = logs.map(i => `${i.ts}|${i.level}|${i.message}`).join('\n');
+    if (box.dataset.lastSig === sig) return;
+    box.dataset.lastSig = sig;
+    box.textContent = '';
+    const frag = document.createDocumentFragment();
+    for (const item of logs) {
+      const div = document.createElement('div');
+      div.className = `log-line log-${item.level}`;
+      div.textContent = `[${item.ts}] ${item.message}`;
+      frag.appendChild(div);
+    }
+    box.appendChild(frag);
+    if (document.getElementById('autoScrollChk').checked) {
+      box.scrollTop = box.scrollHeight;
+    }
+    return;
+  }
+
+  const frag = document.createDocumentFragment();
+  let appended = false;
+  for (const item of logs) {
+    if (typeof item.id === 'number' && item.id <= lastLogId) continue;
+    const div = document.createElement('div');
+    div.className = `log-line log-${item.level}`;
+    div.textContent = `[${item.ts}] ${item.message}`;
+    frag.appendChild(div);
+    if (typeof item.id === 'number') lastLogId = Math.max(lastLogId, item.id);
+    appended = true;
+  }
+  lastLogId = Math.max(lastLogId, serverLastId);
+  if (!appended) return;
+
+  box.appendChild(frag);
+  while (box.childElementCount > MAX_LOG_DOM) {
+    box.firstElementChild.remove();
+  }
+  if (document.getElementById('autoScrollChk').checked) {
+    box.scrollTop = box.scrollHeight;
+  }
+}
+
+async function setGateway() {
+  const gw = document.getElementById('gwInput').value.trim();
+  try {
+    const res = await apiJson('/api/gateway', { method: 'POST', body: JSON.stringify({ gateway: gw }) });
+    document.getElementById('gwInput').value = res.gateway || '';
+    showToast(res.gateway ? `Gateway set to ${res.gateway}` : 'Gateway disabled');
+    pollState();
+  } catch (err) {
+    showToast(err.message, true);
+  }
+}
+
+async function autoGateway() {
+  const btn = document.getElementById('btnAutoGw');
+  btn.disabled = true;
+  try {
+    const res = await apiJson('/api/gateway/auto', { method: 'POST', body: '{}' });
+    document.getElementById('gwInput').value = res.gateway;
+    showToast(`Detected gateway: ${res.gateway}`);
+    pollState();
+  } catch (err) {
+    showToast(err.message, true);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function addTarget() {
+  const name = document.getElementById('newName').value.trim();
+  const host = document.getElementById('newHost').value.trim();
+  const role = document.getElementById('newRole').value;
+  try {
+    await apiJson('/api/targets', { method: 'POST', body: JSON.stringify({ name, host, role }) });
+    document.getElementById('newName').value = '';
+    document.getElementById('newHost').value = '';
+    showToast(`Added target ${name || host}`);
+    pollState();
+  } catch (err) {
+    showToast(err.message, true);
+  }
+}
+
+async function removeTarget(encodedKey) {
+  try {
+    await apiJson(`/api/targets/${encodedKey}`, { method: 'DELETE' });
+    pollState();
+  } catch (err) {
+    showToast(err.message, true);
+  }
+}
+
+async function controlAction(action) {
+  try {
+    if (action === 'clear_log') {
+      document.getElementById('logBox').textContent = '';
+    }
+    await apiJson('/api/control', { method: 'POST', body: JSON.stringify({ action }) });
+    pollState();
+  } catch (err) {
+    showToast(err.message, true);
+  }
+}
+
+async function quitApp() {
+  try {
+    await apiJson('/api/control', { method: 'POST', body: JSON.stringify({ action: 'quit' }) });
+    document.getElementById('statusBanner').className = 'status-banner banner-paused';
+    document.getElementById('statusText').textContent = 'AIT v3 stopped. You may close this tab.';
+  } catch (_) {}
+}
+
+function downloadExport(fmt) {
+  window.location.href = `/api/export?format=${encodeURIComponent(fmt)}`;
+}
+
+// Settings Modal
+function openSettings() {
+  if (!latestState) return;
+  const s = latestState.settings;
+  document.getElementById('setInterval').value = s.ping_interval_sec;
+  document.getElementById('setTimeout').value = s.timeout_ms;
+  document.getElementById('setThreshold').value = s.outage_threshold;
+  document.getElementById('setSpikeMult').value = s.spike_multiplier;
+  document.getElementById('setSpikeDelta').value = s.spike_min_delta_ms;
+  document.getElementById('setPayloadSize').value = s.payload_size;
+  document.getElementById('setDf').checked = !!s.dont_fragment;
+  document.getElementById('setAutoLog').checked = !!s.auto_log_to_file;
+  document.getElementById('setSound').checked = !!s.sound_alerts;
+  document.getElementById('settingsModal').classList.remove('hidden');
+}
+
+function closeSettings() {
+  document.getElementById('settingsModal').classList.add('hidden');
+}
+
+async function saveSettings() {
+  const payload = {
+    ping_interval_sec: parseFloat(document.getElementById('setInterval').value),
+    timeout_ms: parseInt(document.getElementById('setTimeout').value, 10),
+    outage_threshold: parseInt(document.getElementById('setThreshold').value, 10),
+    spike_multiplier: parseFloat(document.getElementById('setSpikeMult').value),
+    spike_min_delta_ms: parseFloat(document.getElementById('setSpikeDelta').value),
+    payload_size: parseInt(document.getElementById('setPayloadSize').value, 10),
+    dont_fragment: document.getElementById('setDf').checked,
+    auto_log_to_file: document.getElementById('setAutoLog').checked,
+    sound_alerts: document.getElementById('setSound').checked,
+  };
+  try {
+    await apiJson('/api/settings', { method: 'POST', body: JSON.stringify(payload) });
+    closeSettings();
+    showToast('Settings saved.');
+    pollState();
+  } catch (err) {
+    showToast(err.message, true);
+  }
+}
+
+// Deep Analysis: 6-Stage Diagnostic Wizard
+async function startDiagnostic() {
+  const customHost = document.getElementById('diagCustomHost').value.trim();
+  const customPorts = document.getElementById('diagCustomPorts').value.trim();
+  document.getElementById('btnRunDiag').disabled = true;
+  document.getElementById('verdictContainer').classList.add('hidden');
+  document.getElementById('btnExportDiagTxt').classList.add('hidden');
+  document.getElementById('btnExportDiagJson').classList.add('hidden');
+
+  try {
+    const res = await apiJson('/api/deep/diagnostic/start', {
+      method: 'POST',
+      body: JSON.stringify({ custom_host: customHost, custom_ports: customPorts })
+    });
+    currentDiagJobId = res.job_id;
+    clearInterval(diagPollTimer);
+    await pollDiagnostic();
+    diagPollTimer = setInterval(pollDiagnostic, 450);
+  } catch (err) {
+    document.getElementById('btnRunDiag').disabled = false;
+    showToast(err.message, true);
+  }
+}
+
+async function pollDiagnostic() {
+  if (!currentDiagJobId) return;
+  try {
+    const job = await apiJson(`/api/deep/diagnostic/status?job_id=${encodeURIComponent(currentDiagJobId)}`);
+    document.getElementById('diagProgressFill').style.width = `${job.progress_pct}%`;
+    document.getElementById('diagStageStatus').textContent = `${job.progress_pct}% — ${job.current_stage}`;
+
+    const list = document.getElementById('stageList');
+    list.innerHTML = '';
+    for (const key of job.stages_order) {
+      const st = job.stages[key];
+      const item = document.createElement('div');
+      item.className = 'stage-item';
+      item.innerHTML = `
+        <div class="stage-top">
+          <span>${escapeHtml(st.title)}</span>
+          <span class="st-${st.status} mono" style="font-size:12px;">${st.status.toUpperCase()}</span>
+        </div>
+        <div class="stage-sub">${escapeHtml(st.summary)}</div>
+      `;
+      list.appendChild(item);
+    }
+
+    if (job.status !== 'running') {
+      clearInterval(diagPollTimer);
+      document.getElementById('btnRunDiag').disabled = false;
+      if (job.diagnosis) {
+        renderDiagnosis(job.diagnosis);
+        document.getElementById('btnExportDiagTxt').classList.remove('hidden');
+        document.getElementById('btnExportDiagJson').classList.remove('hidden');
+      }
+    }
+  } catch (err) {
+    clearInterval(diagPollTimer);
+    document.getElementById('btnRunDiag').disabled = false;
+  }
+}
+
+function renderDiagnosis(diag) {
+  const box = document.getElementById('verdictContainer');
+  box.className = `verdict-card verdict-${diag.severity}`;
+  const causesHtml = diag.likely_causes.map(c => `<li>${escapeHtml(c)}</li>`).join('');
+  const recsHtml = diag.recommendations.map(r => `<li>${escapeHtml(r)}</li>`).join('');
+  box.innerHTML = `
+    <h3>Verdict: ${escapeHtml(diag.headline)}</h3>
+    <strong>What appears wrong:</strong>
+    <ul>${causesHtml}</ul>
+    <strong>Suggested next steps:</strong>
+    <ul>${recsHtml}</ul>
+  `;
+  box.classList.remove('hidden');
+}
+
+function exportDiagnostic(fmt) {
+  if (!currentDiagJobId) return;
+  window.location.href = `/api/deep/diagnostic/export?job_id=${encodeURIComponent(currentDiagJobId)}&format=${encodeURIComponent(fmt)}`;
+}
+
+// Deep Analysis: Custom Probe Sandbox
+function pickSize(val, el) {
+  document.getElementById('probeSize').value = val;
+  document.querySelectorAll('#sizePresets .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+async function startCustomProbe() {
+  const host = document.getElementById('probeHost').value.trim();
+  const size = parseInt(document.getElementById('probeSize').value, 10);
+  const count = parseInt(document.getElementById('probeCount').value, 10);
+  const timeout_ms = parseInt(document.getElementById('probeTimeout').value, 10);
+  const df = document.getElementById('probeDf').checked;
+  const ports = document.getElementById('probePorts').value.trim();
+
+  document.getElementById('btnRunProbe').disabled = true;
+  try {
+    const res = await apiJson('/api/deep/probe/start', {
+      method: 'POST',
+      body: JSON.stringify({ host, size, count, timeout_ms, df, ports })
+    });
+    currentProbeJobId = res.job_id;
+    clearInterval(probePollTimer);
+    await pollCustomProbe();
+    probePollTimer = setInterval(pollCustomProbe, 350);
+  } catch (err) {
+    document.getElementById('btnRunProbe').disabled = false;
+    showToast(err.message, true);
+  }
+}
+
+async function pollCustomProbe() {
+  if (!currentProbeJobId) return;
+  try {
+    const job = await apiJson(`/api/deep/probe/status?job_id=${encodeURIComponent(currentProbeJobId)}`);
+    const sumBox = document.getElementById('probeSummaryBox');
+    if (job.summary) {
+      const s = job.summary;
+      sumBox.textContent = `Sent: ${s.sent} | Lost: ${s.lost} (${s.loss_pct}%) | Min/Avg/Max: ${s.min_ms ?? '-'} / ${s.avg_ms ?? '-'} / ${s.max_ms ?? '-'} ms | Jitter: ${s.jitter_ms}ms`;
+      sumBox.classList.remove('hidden');
+    }
+
+    const icmpTbl = document.getElementById('probeIcmpTable');
+    const icmpBody = document.getElementById('probeIcmpBody');
+    icmpBody.innerHTML = job.icmp_results.map(r => `
+      <tr>
+        <td>#${r.seq}</td>
+        <td class="${r.ok ? 'st-ok' : 'st-fail'}">${r.ok ? 'OK' : escapeHtml(r.error_type)}</td>
+        <td>${r.ms !== null ? r.ms + 'ms' : '---'}</td>
+        <td>${r.payload_size}B${r.df ? ' (DF)' : ''}</td>
+        <td>${escapeHtml(r.detail || 'Reply received')}</td>
+      </tr>
+    `).join('');
+    icmpTbl.classList.toggle('hidden', job.icmp_results.length === 0);
+
+    const portTbl = document.getElementById('probePortTable');
+    const portBody = document.getElementById('probePortBody');
+    portBody.innerHTML = job.port_results.map(p => `
+      <tr>
+        <td>TCP :${p.port}</td>
+        <td class="${p.ok ? 'st-ok' : 'st-fail'}">${p.ok ? 'OPEN' : escapeHtml(p.error_type)}</td>
+        <td>${p.ms !== null ? p.ms + 'ms' : '---'}</td>
+        <td>${escapeHtml(p.detail)}</td>
+      </tr>
+    `).join('');
+    portTbl.classList.toggle('hidden', job.port_results.length === 0);
+
+    if (job.status !== 'running') {
+      clearInterval(probePollTimer);
+      document.getElementById('btnRunProbe').disabled = false;
+    }
+  } catch (_) {
+    clearInterval(probePollTimer);
+    document.getElementById('btnRunProbe').disabled = false;
+  }
+}
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+pollState().then(schedulePoll);
+</script>
+</body>
+</html>
